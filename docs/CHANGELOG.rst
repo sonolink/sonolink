@@ -90,7 +90,7 @@ v1.4.0 - 2026-09-16
 - Fixed :meth:`RESTClient.version` requesting ``/v4/version`` instead of ``/version``. (:gh-issue:`115`)
 - Fixed :attr:`Player.paused` being cleared by :attr:`~sonolink.gateway.TrackStartEvent` even when a track was started /
   replaced with ``paused=True``. (:gh-issue:`114`)
-- Fixed :meth:`Player.play` with `no_replace=True` corrupting state when track gets rejected. (:gh-issue:`113`)
+- Fixed :meth:`Player.play` with ``no_replace=True`` corrupting state when track gets rejected. (:gh-issue:`113`)
 - Fix pause/resume corrupting estimated playback position. :meth:`Player.pause` now saves the current interpolated
   position before freezing, preventing stale values on resume. (:gh-issue:`112`)
 - Fixed :attr:`~sonolink.gateway.TrackStartEvent.original` being ``None`` after a track ended and the next started via
@@ -135,7 +135,7 @@ v1.3.0 - 2026-07-20
 **Added**
 ~~~~~~~~~
 
-- Added various helper methods to :class:`Queue`: (:gh-issue:`57`)
+- Added various helper methods to :class:`Queue` (:gh-issue:`57`):
 
   - :meth:`Queue.sort` to sort the queue by a given key function. Similar to Python's built-in :meth:`list.sort` method.
 
@@ -255,7 +255,7 @@ v1.2.0 - 2026-06-23
 
 - Added :attr:`Node.is_connecting` property for checking whether a node is currently establishing a connection.
   (:gh-commit:`5feaca0`)
-- Added the missing `auto_reconnect` parameter to :meth:`Client.create_node` for controlling whether the client should
+- Added the missing ``auto_reconnect`` parameter to :meth:`Client.create_node` for controlling whether the client should
   automatically attempt to reconnect to the node on disconnection. This defaults to ``True``. (:gh-issue:`45`)
 - Added :meth:`Node.reconnect` for manually triggering a reconnection to the node. (:gh-issue:`45`)
 - Added :attr:`~sonolink.gateway.TrackStartEvent.original` and :attr:`~sonolink.gateway.TrackEndEvent.original` to
@@ -278,7 +278,7 @@ v1.2.0 - 2026-06-23
 
 - Fixed an issue where the client would not attempt to reconnect to a node after a disconnection, even if
   ``auto_reconnect`` was enabled. (:gh-issue:`45`)
-- Fixed an issue with using the `speed` extra, or the ``curl-cffi`` package where it would raise a `CurlError` and
+- Fixed an issue with using the ``speed`` extra, or the ``curl-cffi`` package where it would raise a ``CurlError`` and
   the library would fail to handle it properly, causing the node to be left in a broken state. (:gh-issue:`45`)
 - Fixed an internal race condition where :meth:`Node.connect` could be called on an already-connected node, causing a
   :exc:`RuntimeError` to be silently raised in the background after extended uptime. (:gh-commit:`30534b7`)
