@@ -86,19 +86,19 @@ v1.4.0 - 2026-09-16
 - Fixed :meth:`Filters.combine` mutating the second operand. ``other`` is now deep-copied before merging, so neither
   input is aliased or reordered. (:gh-issue:`118`)
 - Fixed :attr:`sonolink.Playable.playlist` being ``None`` on tracks loaded from playlists. (:gh-issue:`117`)
-- Fixed :attr:`~sonolink.HTTPException.timestamp` creating Lavalink's millisecond error timestamps as seconds, which
+- Fixed :attr:`~sonolink.HTTPException.timestamp` treating Lavalink's millisecond error timestamps as seconds, which
   raised ``OSError``/``OverflowError`` when accessed. (:gh-issue:`116`)
 - Fixed :meth:`RESTClient.version` requesting ``/v4/version`` instead of ``/version``. (:gh-issue:`115`)
 - Fixed :attr:`Player.paused` being cleared by :attr:`~sonolink.gateway.TrackStartEvent` even when a track was started /
   replaced with ``paused=True``. (:gh-issue:`114`)
 - Fixed :meth:`Player.play` with ``no_replace=True`` corrupting state when track gets rejected. (:gh-issue:`113`)
-- Fix pause/resume corrupting estimated playback position. :meth:`Player.pause` now saves the current interpolated
+- Fixed pause/resume corrupting estimated playback position. :meth:`Player.pause` now saves the current interpolated
   position before freezing, preventing stale values on resume. (:gh-issue:`112`)
 - Fixed :attr:`~sonolink.gateway.TrackStartEvent.original` being ``None`` after a track ended and the next started via
   ``skip()``. (:gh-issue:`89`)
 - Fixed AutoPlay re-discovering and re-queueing tracks that were already recommended in a previous round, because only
   the seed reference was tracked. (:gh-issue:`87`)
-- Fixed duplicated history entries on track transitions in :meth:`Player.play`.
+- Fixed duplicated history entries on track transitions in :meth:`Player.play`. (:gh-issue:`80`)
 - Fixed :meth:`Queue.move` placing tracks one position before the requested target index when moving them forward.
   (:gh-issue:`84`)
 - Fixed :meth:`Client.create_node` building a scheme-less URI (e.g. ``host:port``) when given ``host`` and ``port``,
@@ -115,18 +115,18 @@ v1.4.0 - 2026-09-16
 **Miscellaneous**
 ~~~~~~~~~~~~~~~~~
 
-- Removed the internal, never-read ``_ready`` attribute from the player.
-- Exposed ``SonoLinkException`` exception class to prevent docs building warnings.
-- Moved ``ruff`` and `basedpyright` into dependency-groups so CI workflows can install them individually via
-  ``pip install --group <name>``.
-- Added a unit test suite, run via a new ``tests`` workflow on every PR.
+- Removed the internal, never-read ``_ready`` attribute from the player. (:gh-issue:`88`)
+- Exposed the ``SonoLinkException`` exception class to prevent docs building warnings. (:gh-commit:`06ba51b`)
+- Moved ``ruff`` and ``basedpyright`` into dependency-groups so CI workflows can install them individually via
+  ``pip install --group <name>``. (:gh-issue:`81`)
+- Added a unit test suite, run via a new ``tests`` workflow on every PR. (:gh-issue:`85`)
 - Added automatic version bumping after each release, so the development version and changelog are committed and pushed
-  by the release workflow.
-- Corrected API inaccuracies in the library migration guides (:doc:`/guides/migrations/index`).
-- Bumped the minimum ``nextcord`` version to 3.2 (adds DAVE support).
+  by the release workflow. (:gh-issue:`93`)
+- Corrected API inaccuracies in the library migration guides (:doc:`/guides/migrations/index`). (:gh-issue:`98`)
+- Bumped the minimum ``nextcord`` version to 3.2 (adds DAVE support). (:gh-issue:`107`)
 - Added a `CONTRIBUTING <https://github.com/sonolink/sonolink/blob/main/.github/CONTRIBUTING.md>`_ guide with
-  instructions for opening contributions.
-- Corrected typos and clarified player volume and filter combination behavior in the API documentation.
+  instructions for opening contributions. (:gh-issue:`108`)
+- Corrected typos and clarified player volume and filter combination behavior in the API documentation. (:gh-issue:`111`)
 
 .. _vp1p3p0:
 
@@ -267,9 +267,9 @@ v1.2.0 - 2026-06-23
 - Added support for region-aware node selection (:gh-issue:`49`):
 
   - Added :class:`NodeRegion` enum representing the available Discord voice channel regions a node can serve.
-  - Added ``regions`` parameter to :meth:`Client.create_node` and :class:`Node` to associate a node with one or more
+  - Added a ``regions`` parameter to :meth:`Client.create_node` and :class:`Node` to associate a node with one or more
     :class:`NodeRegion` values (or raw strings).
-  - Added ``region`` parameter to :meth:`Client.get_best_node`, :meth:`Client.search_track`, :meth:`Client.decode_track`,
+  - Added a ``region`` parameter to :meth:`Client.get_best_node`, :meth:`Client.search_track`, :meth:`Client.decode_track`,
     and :meth:`Client.decode_tracks` to drive region-aware node selection.
   - :class:`~sonolink.gateway.player._base.BasePlayer` now automatically passes its voice region to
     :meth:`Client.get_best_node` when selecting a node on connect.
@@ -296,7 +296,7 @@ v1.1.1 - 2026-05-15
   during ``issubclass`` or ``isinstance`` checks. (:gh-commit:`3c94285`)
 - :class:`sonolink.Player` not properly disconnecting after Discord 4014 and 4022 voice close events, which could leave
   players stuck in an invalid voice session state. (:gh-commit:`88c3996`)
-- :class:`sonolink.Player` not disconnecting on stale LavaLink session. (:gh-commit:`2a08185`)
+- :class:`sonolink.Player` not disconnecting on a stale Lavalink session. (:gh-commit:`2a08185`)
 - Missing typings for :attr:`sonolink.gateway.PlayerDisconnectEvent.extra_data` on
   :class:`sonolink.gateway.PlayerDisconnectEvent`. (:gh-issue:`37`)
 
@@ -359,7 +359,7 @@ v1.1.0 - 2026-05-14
 - ``WSCloseEvent`` has been renamed to :class:`~sonolink.gateway.WebSocketClosedEvent`. (:gh-commit:`037dedb`)
 - :meth:`get_best_node` now prefers nodes with known stats over nodes with no reported stats. (:gh-commit:`b93f8bc`)
 - Swapped :exc:`asyncio.TimeoutError` with the built-in :exc:`TimeoutError` throughout. (:gh-commit:`68f3502`)
-- Cleaned up documentation for all enums.
+- Cleaned up documentation for all enums. (:gh-commit:`ce4ba47`)
 
 **Removed**
 ~~~~~~~~~~~
