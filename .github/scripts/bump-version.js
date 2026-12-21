@@ -42,7 +42,6 @@ const CHANGELOG_CATEGORIES = [
   "Fixed",
   "Removed",
   "Deprecated",
-  "Miscellaneous",
 ];
 
 // "Unreleased" section
