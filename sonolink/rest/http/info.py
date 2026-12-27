@@ -17,7 +17,7 @@ limitations under the License.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import msgspec
 
@@ -40,7 +40,7 @@ class InfoHTTPMixin:
     ) -> info.VersionResponse:
         url = "/version"
         res = await self.request("GET", url)
-        return res.decode()
+        return cast(bytes, res).decode()
 
     async def stats(self: HTTPClient) -> info.StatsResponse:
         url = "/stats"

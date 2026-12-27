@@ -23,11 +23,10 @@ from unittest.mock import MagicMock
 import pytest
 
 from sonolink import Client
-from sonolink.gateway.node import Node
 from sonolink.models.settings import CacheSettings
 
 
-def make_node(client: Client[MagicMock], **kwargs: Any) -> Node:
+def make_node(client: Client[MagicMock], **kwargs: Any) -> MagicMock:
     return client.create_node(
         uri="ws://localhost:2333",
         password="youshallnotpass",

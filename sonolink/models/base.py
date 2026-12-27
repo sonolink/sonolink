@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 import copy
-from typing import TYPE_CHECKING, Any, ClassVar, Self
+from typing import TYPE_CHECKING, Any, ClassVar, Self, cast, override
 
 import msgspec
 
@@ -42,6 +42,7 @@ class BaseModel[D: msgspec.Struct]:
         self._client: Client[Any] | None = client
         self._data: D = data
 
+    @override
     def __repr__(self) -> str:
         fields = getattr(self._data, "__struct_fields__", ())
 
@@ -110,7 +111,7 @@ class BaseFilter[D: msgspec.Struct](BaseModel[D]):
 
     @classmethod
     def _from_data(cls, client: Client[Any], data: D) -> Self:
-        fields: tuple[str, ...] = getattr(data, "__struct_fields__", ())
+        fields = cast(tuple[str, ...], getattr(data, "__struct_fields__", ()))
         instance = cls(**{field: cls._get(getattr(data, field)) for field in fields})
         instance._client = client
         return instance

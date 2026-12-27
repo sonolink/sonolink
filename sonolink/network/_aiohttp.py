@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, override
 
 import aiohttp
 
@@ -34,10 +34,12 @@ class AioHTTPManager(BaseHTTPManager[aiohttp.ClientSession]):
     def __init__(self, *, session: aiohttp.ClientSession | None = None) -> None:
         self._session: aiohttp.ClientSession | None = session
 
+    @override
     async def setup(self) -> None:
         if self._session is None or self._session.closed:
             self._session = aiohttp.ClientSession()
 
+    @override
     async def request(
         self,
         method: str,
@@ -71,11 +73,13 @@ class AioHTTPManager(BaseHTTPManager[aiohttp.ClientSession]):
 
             return body
 
+    @override
     async def close(self) -> None:
         if self._session is not None and not self._session.closed:
             await self._session.close()
 
     @property
+    @override
     def is_closed(self) -> bool:
         return self._session is None or self._session.closed
 
@@ -92,6 +96,7 @@ class AioWebsocketManager(
         self._session = session
         self._ws: aiohttp.ClientWebSocketResponse | None = None
 
+    @override
     async def connect(
         self,
         url: str,
@@ -103,6 +108,7 @@ class AioWebsocketManager(
         except aiohttp.WSServerHandshakeError as e:
             raise WebSocketError(e) from e
 
+    @override
     async def receive(self) -> Message:
         if self._ws is None:
             raise RuntimeError("Websocket is not connected.")
@@ -124,10 +130,12 @@ class AioWebsocketManager(
 
         return Message(msg.data, MessageType(msg.type.value))
 
+    @override
     async def close(self) -> None:
         if self._ws and not self._ws.closed:
             await self._ws.close()
 
     @property
+    @override
     def is_connected(self) -> bool:
         return self._ws is not None and not self._ws.closed

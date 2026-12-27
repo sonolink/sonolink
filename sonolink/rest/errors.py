@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 import datetime
-from typing import Any
+from typing import Any, override
 
 import msgspec
 
@@ -44,6 +44,7 @@ class ErrorResponseType(msgspec.Struct, kw_only=True):
     def to_dict(self) -> dict[str, Any]:
         return dict(self.__dict__)
 
+    @override
     def __str__(self) -> str:
         return (
             f"{self.status} while requesting {self.path}: {self.message or self.error}"
@@ -69,7 +70,7 @@ class HTTPException(SonoLinkException):
         """Return the timestamp on which this exception was created."""
         return datetime.datetime.fromtimestamp(
             self._underlying.timestamp / 1000,
-            tz=datetime.timezone.utc,
+            tz=datetime.UTC,
         )
 
     @property

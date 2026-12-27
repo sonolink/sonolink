@@ -75,7 +75,7 @@ class PlayerState(msgspec.Struct):
         """The timestamp of when this state is from."""
         return datetime.datetime.fromtimestamp(
             self._time / 1000,
-            tz=datetime.timezone.utc,
+            tz=datetime.UTC,
         )
 
 

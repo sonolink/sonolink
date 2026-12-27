@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 import collections
-from typing import Any, Final
+from typing import Any, Final, override
 
 import msgspec
 
@@ -53,6 +53,7 @@ class LFUCache[K, V]:
         )
         self._min_freq: int = 0
 
+    @override
     def __repr__(self) -> str:
         return f"<LFUCache entries={len(self._cache)} max_items={self._settings.max_items}>"
 

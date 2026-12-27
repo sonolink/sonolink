@@ -19,20 +19,18 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 from .message import Message
 
-SessionT = TypeVar("SessionT")
-WebsocketT = TypeVar("WebsocketT")
 
-
-class BaseHTTPManager(ABC, Generic[SessionT]):
+class BaseHTTPManager[SessionT](ABC):
     """Abstract Base Class for SonoLink HTTP backends."""
 
     _session: SessionT | None
 
-    def __init__(self, *, session: SessionT | None = None) -> None: ...
+    def __init__(self, *, session: SessionT | None = None) -> None:
+        return None
 
     @abstractmethod
     async def setup(self) -> None:
@@ -65,13 +63,14 @@ class BaseHTTPManager(ABC, Generic[SessionT]):
         ...
 
 
-class BaseWebsocketManager(ABC, Generic[SessionT, WebsocketT]):
+class BaseWebsocketManager[SessionT, WebsocketT](ABC):
     """Abstract Base Class for SonoLink Websocket backends."""
 
     _session: SessionT
     _ws: WebsocketT | None
 
-    def __init__(self, session: SessionT) -> None: ...
+    def __init__(self, session: SessionT) -> None:
+        return None
 
     @abstractmethod
     async def connect(

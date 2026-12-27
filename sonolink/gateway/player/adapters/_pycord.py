@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Self, cast, overload
+from typing import TYPE_CHECKING, Any, Self, cast, overload, override
 
 import discord
 from discord.voice import VoiceProtocol
@@ -153,6 +153,7 @@ class PycordPlayer(BasePlayer, VoiceProtocol[discord.Client]):
             if isinstance(channel, discord.abc.GuildChannel):
                 self._guild = channel.guild
 
+    @override
     def __call__(
         self,
         client: discord.Client,
@@ -184,15 +185,18 @@ class PycordPlayer(BasePlayer, VoiceProtocol[discord.Client]):
         self._ensure_node()
         return self
 
+    @override
     async def on_voice_server_update(self, data: VoiceServerUpdate) -> None:
         return await self._events_handler.on_voice_server_update(
             cast(dict[str, Any], data._raw_data)
         )
 
+    @override
     async def on_voice_state_update(self, data: VoiceStateUpdate) -> None:
         return await self._events_handler.on_voice_state_update(
             cast(dict[str, Any], data._raw_data)
         )
 
+    @override
     def cleanup(self) -> None:
         super(BasePlayer, self).cleanup()

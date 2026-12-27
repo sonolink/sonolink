@@ -44,7 +44,7 @@ class DetailsObject(msgspec.Struct, kw_only=True):
 
     failing_addresses: list[FailingAddressObject] = msgspec.field(
         name="failingAddresses",
-        default_factory=lambda: list[FailingAddressObject](),
+        default_factory=list,
     )
     """List of addresses currently marked as failing (``FailingAddressObject``)."""
 

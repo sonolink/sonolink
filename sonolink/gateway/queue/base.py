@@ -18,10 +18,8 @@ limitations under the License.
 from __future__ import annotations
 
 from collections import Counter, deque
-from collections.abc import Iterable, Iterator
-from typing import TYPE_CHECKING, overload
-
-from typing_extensions import Any, Callable, cast
+from collections.abc import Callable, Iterable, Iterator
+from typing import TYPE_CHECKING, Any, cast, overload, override
 
 from sonolink.models.track import Playable
 
@@ -37,6 +35,7 @@ class ReadableCollection:
     def __init__(self) -> None:
         self._items: deque[Playable] = deque()
 
+    @override
     def __repr__(self) -> str:
         return f"<{self.__class__.__name__} size={len(self._items)}>"
 
@@ -275,22 +274,27 @@ class MutableQueueBase(ReadableCollection):
 
         elif key is None:
             counts = Counter(to_remove)
-            self._items = deque(
-                t
-                for t in self._items
-                if not counts.get(t, 0) or (counts.update({t: -1}), False)[1]
-            )
+            items: deque[Playable] = deque()
+            for track in self._items:
+                if counts.get(track, 0) != 0:
+                    counts.update({track: -1})
+                else:
+                    items.append(track)
+            self._items = items
 
         elif remove_all:
             self._items = deque(t for t in self._items if key(t) not in to_remove)
 
         else:
             remaining = list(to_remove)
-            self._items = deque(
-                t
-                for t in self._items
-                if key(t) not in remaining or (remaining.remove(key(t)), False)[1]
-            )
+            items = deque()
+            for track in self._items:
+                track_key = key(track)
+                if track_key in remaining:
+                    remaining.remove(key(track))
+                else:
+                    items.append(track)
+            self._items = items
 
         return before - len(self._items)
 
@@ -300,7 +304,7 @@ class MutableQueueBase(ReadableCollection):
 
     def _materialize_tracks(
         self,
-        tracks: Iterable[Playable] | Playable | Playlist,
+        tracks: Iterable[object] | Playable | Playlist,
         *,
         atomic: bool,
     ) -> list[Playable]:

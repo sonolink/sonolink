@@ -17,7 +17,8 @@ limitations under the License.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any, Iterator, overload
+from collections.abc import Iterator
+from typing import TYPE_CHECKING, Any, overload, override
 
 from ..rest.schemas.track import PlaylistData
 from .base import BaseModel
@@ -44,6 +45,7 @@ class Playlist(BaseModel[PlaylistData]):
             Playable(client=client, data=track, playlist=self) for track in data.tracks
         ]
 
+    @override
     def __str__(self) -> str:
         return self.name
 
@@ -86,22 +88,26 @@ class Playlist(BaseModel[PlaylistData]):
     @property
     def playlist_type(self) -> str | None:
         """The type of playlist (e.g., 'album', 'playlist'). Provided by plugins."""
-        return self._data.plugin_info.get("type")
+        playlist_type = self._data.plugin_info.get("type")
+        return playlist_type if isinstance(playlist_type, str) else None
 
     @property
     def url(self) -> str | None:
         """The URL of the playlist, if available."""
-        return self._data.plugin_info.get("url")
+        url = self._data.plugin_info.get("url")
+        return url if isinstance(url, str) else None
 
     @property
     def artwork(self) -> str | None:
         """The artwork URL for the playlist, if available."""
-        return self._data.plugin_info.get("artworkUrl")
+        artwork = self._data.plugin_info.get("artworkUrl")
+        return artwork if isinstance(artwork, str) else None
 
     @property
     def author(self) -> str | None:
         """The author of the playlist, if available."""
-        return self._data.plugin_info.get("author")
+        author = self._data.plugin_info.get("author")
+        return author if isinstance(author, str) else None
 
     @property
     def extras(self) -> dict[str, Any]:

@@ -66,7 +66,7 @@ speed = ["curl-cffi>=0.16.2,<1"]
 
 [dependency-groups]
 lint = ["ruff>=0.17,<0.18"]
-typecheck = ["basedpyright>=1.39.9,<2"]
+typecheck = ["ty>=1.5,<2"]
 docs = [
     "sphinx>=9.1.0",
     "furo",
@@ -94,52 +94,63 @@ markers = [
     "search: marks tests related to search functionality",
 ]
 
-[tool.basedpyright]
-pythonVersion = "3.12"
-typeCheckingMode = "strict"
-reportPrivateUsage = false
-reportUnnecessaryComparison = false
-reportUnnecessaryIsInstance = false
-exclude = ["docs/"]
+[tool.ty.rules]
+all = "error"
+
+[tool.ty.analysis]
+return-type-inference = "always"
+strict-generic-narrowing = true
+
+[tool.ty.src]
+exclude = ["docs/", "examples/"]
 
 [tool.ruff]
-exclude = ["docs/"]
 target-version = "py312"
+exclude = ["docs/"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "D", "RUF"]
+select = [
+    "E",
+    "W",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "D",
+    "RUF",
+    "ANN",
+    "ASYNC",
+    "PYI",
+    "PGH",
+    "PLC",
+    "PLE",
+    "PLW",
+]
 ignore = [
-    "E501", # line length is handled by ruff format
-
-    "D100", # module-level docstrings enforcement
-    "D101", # class docstrings enforcement
-    "D102", # method docstrings enforcement
-    "D103", # function docstrings enforcement
-    "D104", # package-level docstrings enforcement
-    "D105", # magic/dunders docstrings enforcement
-    "D107", # __init__ docstring enforcement; the class docstring covers it
-    "D200", # one-line docstrings blank line enforcement
-    "D203", # conflicts with D211 (no-blank-line-before-class)
-    "D205", # blank line between summary and description enforcement
-    "D212", # conflicts with D213 (multi-line-summary-second-line)
-    "D400", # period at end of docstring enforcement
-    "D404", # "Do not start docstring with 'This'" enforcement
-    "D415", # punctuation at end of first line enforcement
-
-    "F403", # star imports acceptable in __init__.py re-exports
-    "F405", # star import usage acceptable in __init__.py re-exports
-    "W293", # blank line whitespace
-
-    "RUF001", # ambiguous unicode in code
-    "RUF002", # ambiguous unicode in docstrings
-    "RUF003", # ambiguous unicode in comments
-    "RUF029", # async def WITH await enforcement
-    "RUF067", # Non Empty Init Module enforcement
+    "E501",
+    "D1",
+    "D200",
+    "D203",
+    "D205",
+    "D212",
+    "D400",
+    "D404",
+    "D415",
+    "ANN401",
+    "PLC0415",
+    "RUF001",
+    "RUF002",
+    "RUF003",
 ]
 
-unfixable = [
-    "E501", # line length is handled by ruff format
-]
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F403", "F405"]
+"sonolink/gateway/player/_base.py" = ["ASYNC109"]
+"sonolink/gateway/player/handlers/_lifecycle.py" = ["ASYNC109"]
+"sonolink/gateway/player/handlers/_inactivity.py" = ["ASYNC109"]
+"tests/node/test_connectivity.py" = ["B018"]
+"tests/player/test_initialization.py" = ["B018"]
+"tests/queue/test_async_behavior.py" = ["ASYNC110"]
 
 [tool.ruff.lint.isort]
 combine-as-imports = true

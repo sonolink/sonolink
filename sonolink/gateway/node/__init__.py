@@ -14,7 +14,7 @@ import asyncio
 import logging
 import os
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, override
 
 from sonolink.gateway.cache import LFUCache
 from sonolink.gateway.enums import NodeRegion, NodeStatus, QueueMode
@@ -147,6 +147,7 @@ class Node:
         self._player_registry = PlayerRegistry(self)
         self._manager = self._rest.init_manager(session)
 
+    @override
     def __repr__(self) -> str:
         return f"<Node id={self._id} status={self._status.name} players={len(self._players)} uri={self._uri}>"
 
@@ -160,8 +161,8 @@ class Node:
     async def _wait_session(self) -> bool:
         try:
             return await asyncio.wait_for(self._ready_event.wait(), timeout=10.0)
-        except TimeoutError:
-            raise RuntimeError("Timed out waiting for node READY payload.")
+        except TimeoutError as exc:
+            raise RuntimeError("Timed out waiting for node READY payload.") from exc
 
     @property
     def client(self) -> Client[Any] | None:
@@ -207,9 +208,7 @@ class Node:
 
     @regions.setter
     def regions(self, value: list[str | NodeRegion]) -> None:
-        self._regions = [
-            r.removeprefix("vip-") if isinstance(r, str) else r for r in value
-        ]
+        self._regions = [r.removeprefix("vip-") for r in value]
 
     @property
     def password(self) -> str:
@@ -235,8 +234,9 @@ class Node:
         RuntimeError
             The node is not connected or has no active session.
         """
-        if not self._resume_session:
+        if not bool(self._resume_session):
             raise RuntimeError(f"Node {self._id!r} is not connected (no session ID).")
+        assert self._resume_session is not None
         return self._resume_session
 
     @property

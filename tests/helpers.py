@@ -17,7 +17,7 @@ limitations under the License.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, override
 from unittest.mock import MagicMock
 
 from sonolink.gateway.player._base import BasePlayer
@@ -63,18 +63,22 @@ def make_playable(
 
 
 class ConcreteTestPlayer(BasePlayer):
+    @override
     def __call__(self, client: Any, channel: Any) -> ConcreteTestPlayer:
         self._guild = getattr(channel, "guild", None)
         self.client = client
         self.channel = channel
         return self
 
+    @override
     async def on_voice_server_update(self, data: Any) -> None:
         pass
 
+    @override
     async def on_voice_state_update(self, data: Any) -> None:
         pass
 
+    @override
     def cleanup(self) -> None:
         pass
 

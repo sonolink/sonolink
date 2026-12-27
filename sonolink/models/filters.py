@@ -674,14 +674,15 @@ class Filters(BaseModel[filters.PlayerFilters]):
         return instance
 
     @classmethod
-    def _wrap[C: FilterModelTypes](
-        cls, model: type[C], client: Client[Any], data: Any
-    ) -> C | None:
-        return (
-            model._from_data(client=client, data=data)
-            if data is not msgspec.UNSET
-            else None
-        )
+    def _wrap(
+        cls,
+        model: type[Any],
+        client: Client[Any],
+        data: Any,
+    ) -> Any:
+        if data is msgspec.UNSET:
+            return None
+        return model._from_data(client=client, data=data)
 
     def __or__(self, other: object) -> Self:
         if not isinstance(other, type(self)):
