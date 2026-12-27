@@ -21,7 +21,7 @@ A high-performance Lavalink v4 wrapper for Python, inspired by [WaveLink](https:
 - Full Lavalink v4+ REST API support
 - Built on [msgspec](https://github.com/jcrist/msgspec) for rapid serialization and strict type validation
 - Optional [curl_cffi](https://github.com/lexiforest/curl_cffi) for faster networking
-- Async-first and [Basedpyright](https://docs.basedpyright.com/latest/) strict-compliant
+- Async-first and type-checked with [ty](https://docs.astral.sh/ty/)
 - Multi-library native support for [discord.py](https://github.com/Rapptz/discord.py), [py-cord](https://github.com/Pycord-Development/pycord), [disnake](https://github.com/DisnakeDev/disnake), and [nextcord](https://github.com/nextcord/nextcord)
 
 ## Documentation
