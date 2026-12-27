@@ -75,7 +75,7 @@ async def on_connect() -> None:
 @bot.slash_command(name="play", description="Plays a song.")
 async def play(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    query: str = commands.Param(description="The song name or URL to search for."),  # pyright: ignore[reportUnknownMemberType]
+    query: str = commands.Param(description="The song name or URL to search for."),
 ) -> None:
     await inter.response.defer()
 

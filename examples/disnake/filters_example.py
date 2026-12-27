@@ -429,7 +429,7 @@ async def filter_autocomplete(
 @bot.slash_command(name="play", description="Plays a song.")
 async def play(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    query: str = commands.Param(description="The song name or URL to search for."),  # pyright: ignore[reportUnknownMemberType]
+    query: str = commands.Param(description="The song name or URL to search for."),
 ) -> None:
     await inter.response.defer()
 
@@ -486,11 +486,11 @@ async def play(
 )
 async def apply_filter(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    filter: str = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    filter: str = commands.Param(
         description="The filter preset to apply.",
         autocomplete=filter_autocomplete,
     ),
-    reset: bool = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    reset: bool = commands.Param(
         default=False,
         description="Clear all existing filters before applying. Defaults to False (stacks on top).",
     ),
@@ -529,7 +529,7 @@ async def apply_filter(
 )
 async def remove_filter(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    filter: str = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    filter: str = commands.Param(
         description="The filter preset whose filter types should be removed.",
         autocomplete=filter_autocomplete,
     ),
