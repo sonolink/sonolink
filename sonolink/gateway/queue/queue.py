@@ -22,7 +22,7 @@ import random
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator
 from itertools import chain, islice
-from typing import TYPE_CHECKING, Any, override
+from typing import TYPE_CHECKING, Any, overload, override
 
 from typing_extensions import deprecated
 
@@ -569,9 +569,29 @@ class Queue(MutableQueueBase):
 
         return count
 
+    @overload
     async def remove_wait(
         self,
         tracks: Iterable[Playable] | Playable | Playlist,
+        /,
+        *,
+        remove_all: bool = ...,
+        key: None = ...,
+    ) -> int: ...
+
+    @overload
+    async def remove_wait(
+        self,
+        tracks: object,
+        /,
+        *,
+        remove_all: bool = ...,
+        key: Callable[[Playable], Any],
+    ) -> int: ...
+
+    async def remove_wait(
+        self,
+        tracks: Any,
         /,
         *,
         remove_all: bool = True,

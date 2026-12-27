@@ -223,9 +223,29 @@ class MutableQueueBase(ReadableCollection):
 
         return count
 
+    @overload
     def remove(
         self,
         tracks: Iterable[Playable] | Playable | Playlist,
+        /,
+        *,
+        remove_all: bool = ...,
+        key: None = ...,
+    ) -> int: ...
+
+    @overload
+    def remove(
+        self,
+        tracks: object,
+        /,
+        *,
+        remove_all: bool = ...,
+        key: Callable[[Playable], Any],
+    ) -> int: ...
+
+    def remove(
+        self,
+        tracks: Any,
         /,
         *,
         remove_all: bool = True,
@@ -246,7 +266,8 @@ class MutableQueueBase(ReadableCollection):
             you remove tracks without holding the original :class:`Playable`
             instance, e.g. ``queue.remove([track.identifier], key=lambda t: t.identifier)``.
             When ``key`` is set, items in ``tracks`` are used as-is and are not
-            coerced to :class:`Playable`. Defaults to ``None``.
+            coerced to :class:`Playable`. A single string or bytes value is treated
+            as one value, not as an iterable of characters. Defaults to ``None``.
 
             .. versionadded:: 1.3.0
 
@@ -260,7 +281,8 @@ class MutableQueueBase(ReadableCollection):
             if key is None
             else (
                 list(tracks)
-                if isinstance(tracks, Iterable) and not isinstance(tracks, Playable)
+                if isinstance(tracks, Iterable)
+                and not isinstance(tracks, (Playable, str, bytes))
                 else [tracks]
             )
         )
@@ -270,7 +292,8 @@ class MutableQueueBase(ReadableCollection):
         before = len(self._items)
 
         if key is None and remove_all:
-            self._items = deque(t for t in self._items if t not in set(to_remove))
+            unwanted = set(to_remove)
+            self._items = deque(t for t in self._items if t not in unwanted)
 
         elif key is None:
             counts = Counter(to_remove)
@@ -291,7 +314,7 @@ class MutableQueueBase(ReadableCollection):
             for track in self._items:
                 track_key = key(track)
                 if track_key in remaining:
-                    remaining.remove(key(track))
+                    remaining.remove(track_key)
                 else:
                     items.append(track)
             self._items = items
