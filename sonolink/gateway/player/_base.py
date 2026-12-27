@@ -885,7 +885,7 @@ class BasePlayer(abc.ABC):
             if rtc_region is not None and not isinstance(rtc_region, str):
                 rtc_region = getattr(rtc_region, "value", str(rtc_region))
 
-            node = cast(Node, sl_client.get_best_node(region=rtc_region))
+            node = cast("Node", sl_client.get_best_node(region=rtc_region))
             self._node = node
 
         if self.guild.id not in node._players:
