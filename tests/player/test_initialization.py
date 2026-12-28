@@ -68,7 +68,7 @@ class TestPlayerGuildRequired:
     def test_guild_raises_before_binding(self, node: Node) -> None:
         player = ConcreteTestPlayer(node=node)
         with pytest.raises(AttributeError):
-            player.guild
+            _ = player.guild
 
     def test_node_raises_when_unbound_and_guild_is_set(
         self, mock_guild: MagicMock
@@ -76,4 +76,4 @@ class TestPlayerGuildRequired:
         player = ConcreteTestPlayer(node=None)
         player._guild = mock_guild
         with pytest.raises(RuntimeError, match="not attached to a node"):
-            player.node
+            _ = player.node
