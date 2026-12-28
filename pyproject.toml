@@ -1,10 +1,10 @@
 [build-system]
-requires = ["setuptools>=77.0.3"]
-build-backend = "setuptools.build_meta"
+requires = ["uv_build>=0.14.0,<0.15"]
+build-backend = "uv_build"
 
 [project]
-dynamic = ["version"]
 name = "sonolink"
+version = "1.5.0a0"
 dependencies = [
     "aiohttp>=3.11.0,<4",
     "msgspec>=0.20.0,<1",
@@ -65,6 +65,11 @@ classifiers = [
 speed = ["curl-cffi>=0.16.2,<1"]
 
 [dependency-groups]
+dev = [
+    { include-group = "lint" },
+    { include-group = "typecheck" },
+    { include-group = "tests" },
+]
 lint = ["ruff>=0.17,<0.18"]
 typecheck = ["ty>=1.5,<2"]
 docs = [
@@ -159,5 +164,5 @@ force-wrap-aliases = true
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
 
-[tool.setuptools.dynamic]
-version = { attr = "sonolink._version.__version__" }
+[tool.uv.build-backend]
+module-root = ""

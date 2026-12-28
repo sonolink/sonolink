@@ -2,7 +2,7 @@ const fs = require("fs");
 const { readFile, writeFile } = require("./utils.js");
 const { execSync } = require("child_process");
 
-const VERSION_FILE = "sonolink/_version.py";
+const VERSION_FILE = "pyproject.toml";
 const CHANGELOG_FILE = "CHANGELOG.rst";
 
 // The changelog header
@@ -56,13 +56,8 @@ const UNRELEASED_SECTION = [
   ]),
 ].join("\n").trimEnd();
 
-// The version_info line in _version.py.
-const VERSION_INFO_RE =
-  /version_info = VersionInfo\(major=(\d+),\s*minor=(\d+),\s*patch=(\d+),\s*release_level="([^"]+)"\)/;
-
-// Matches VersionInfo.as_str() in _version.py: alpha/beta/candidate get an
-// "a0"/"b0"/"rc0" suffix, final gets none
-const SUFFIXES = { alpha: "a0", beta: "b0", candidate: "rc0" };
+// The project version in pyproject.toml, e.g. "1.4.0" or "1.4.0a0"
+const VERSION_RE = /^version = "((\d+)\.(\d+)\.(\d+)[^"]*)"$/m;
 
 // "1.4.0" without any release suffix
 const versionNumber = (version) =>
@@ -73,41 +68,22 @@ let warn = console.warn;
 
 function readVersion() {
   const { content } = readFile(VERSION_FILE);
-  const match = content.match(VERSION_INFO_RE);
+  const match = content.match(VERSION_RE);
   if (!match) {
-    throw new Error(`Could not find 'version_info' in ${VERSION_FILE}`);
+    throw new Error(`Could not find the project version in ${VERSION_FILE}`);
   }
-  const [, major, minor, patch, releaseLevel] = match;
+  const [, raw, major, minor, patch] = match;
   return {
+    raw,
     major: Number(major),
     minor: Number(minor),
     patch: Number(patch),
-    releaseLevel,
   };
 }
 
-function versionString(version) {
-    return `${versionNumber(version)}${SUFFIXES[version.releaseLevel] ?? ""}`;
-}
-
-function writeVersion(version) {
-    const { content, eol } = readFile(VERSION_FILE);
-    const match = content.match(VERSION_INFO_RE);
-
-    // Bump the minor, reset the patch, and restart development on an alpha
-    const bumped = {
-        ...version,
-        minor: version.minor + 1,
-        patch: 0,
-        releaseLevel: "alpha",
-    };
-    const line =
-        `version_info = VersionInfo(major=${bumped.major}, ` +
-        `minor=${bumped.minor}, patch=${bumped.patch}, ` +
-        `release_level="${bumped.releaseLevel}")`;
-
-    writeFile(VERSION_FILE, content.replace(match[0], line), eol);
-    return bumped;
+// Bump the minor, reset the patch, and restart development on an alpha
+function nextVersion(version) {
+  return `${version.major}.${version.minor + 1}.0a0`;
 }
 
 // A category header is "**Name**" immediately followed by a "~~~" underline
@@ -260,13 +236,12 @@ module.exports = async ({ core, context } = {}) => {
     }
 
     const currentVersion = readVersion();
-    info(`Current version: ${versionString(currentVersion)}`);
+    info(`Current version: ${currentVersion.raw}`);
 
     bumpChangelog(currentVersion, context);
 
-    const bumped = writeVersion(currentVersion);
-    const newVersion = versionString(bumped);
-    info(`Bumped version to: ${newVersion}`);
+    const newVersion = nextVersion(currentVersion);
+    info(`Next version: ${newVersion}`);
 
     if (core) {
         core.exportVariable("NEW_VERSION", newVersion);

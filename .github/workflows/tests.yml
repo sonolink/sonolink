@@ -24,15 +24,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ matrix.python-version }}
-          cache: "pip"
-          cache-dependency-path: pyproject.toml
 
       - name: Install project and test deps
-        run: pip install -U -e . --group tests
+        run: uv sync --locked --no-default-groups --group tests
 
       - name: Run pytest
-        run: pytest
+        run: uv run --no-sync pytest
