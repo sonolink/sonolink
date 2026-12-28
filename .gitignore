@@ -170,7 +170,6 @@ __marimo__/
 .streamlit/secrets.toml
 
 # Lock files
-uv.lock*
 pylock*.toml
 
 # Private/Test files

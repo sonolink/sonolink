@@ -17,7 +17,10 @@ limitations under the License.
 
 from __future__ import annotations
 
+import importlib.metadata
 from typing import Literal, NamedTuple, override
+
+from packaging.version import Version
 
 __all__ = ("__version__", "version_info")
 
@@ -39,5 +42,24 @@ class VersionInfo(NamedTuple):
         return base + suffix
 
 
-version_info = VersionInfo(major=1, minor=5, patch=0, release_level="alpha")
-__version__ = version_info.as_str()
+def _parse_version(raw: str) -> VersionInfo:
+    version = Version(raw)
+    levels: dict[str, Literal["alpha", "beta", "candidate"]] = {
+        "a": "alpha",
+        "b": "beta",
+        "rc": "candidate",
+    }
+    return VersionInfo(
+        major=version.major,
+        minor=version.minor,
+        patch=version.micro,
+        release_level=levels[version.pre[0]] if version.pre else "final",
+    )
+
+
+try:
+    __version__ = importlib.metadata.version("sonolink")
+except importlib.metadata.PackageNotFoundError:
+    __version__ = "0.0.0"
+
+version_info = _parse_version(__version__)

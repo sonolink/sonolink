@@ -26,20 +26,19 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           ref: ${{ github.head_ref }}
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.15"
-          cache: "pip"
 
       - name: Install ruff
-        run: pip install -U --group lint
+        run: uv sync --locked --only-group lint
 
       - name: Run ruff format
-        run: ruff format . --exclude docs/
+        run: uv run --no-sync ruff format . --exclude docs/
 
       - name: Run ruff lint fixes
-        run: ruff check --fix . --exclude docs/
+        run: uv run --no-sync ruff check --fix . --exclude docs/
 
       - name: Commit and push changes
         run: |
@@ -71,20 +70,19 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.15"
-          cache: "pip"
 
       - name: Install ruff
-        run: pip install -U --group lint
+        run: uv sync --locked --only-group lint
 
       - name: Check ruff formatting
-        run: ruff format --check . --exclude docs/
+        run: uv run --no-sync ruff format --check . --exclude docs/
 
       - name: Check ruff lint
-        run: ruff check . --exclude docs/
+        run: uv run --no-sync ruff check . --exclude docs/
 
   typecheck:
     name: Typecheck
@@ -99,15 +97,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.15"
-          cache: "pip"
-          cache-dependency-path: pyproject.toml
 
       - name: Install project and ty
-        run: pip install -U -e ".[speed]" --group typecheck
+        run: uv sync --locked --no-default-groups --extra speed --group typecheck
 
       - name: Run ty per adapter
         env:
@@ -120,13 +116,13 @@ jobs:
             adapter="$1"; mod="$2"
             echo "::group::Typecheck / $adapter"
             case "$adapter" in
-              discord.py) pip install -q "git+https://github.com/Rapptz/discord.py.git@master" ;;
-              py-cord) pip install -q "git+https://github.com/Pycord-Development/pycord.git@master" ;;
-              disnake) pip install -q "git+https://github.com/DisnakeDev/disnake.git@master" ;;
-              nextcord) pip install -q "git+https://github.com/nextcord/nextcord.git@master" ;;
+              discord.py) uv pip install -q "git+https://github.com/Rapptz/discord.py.git@master" ;;
+              py-cord) uv pip install -q "git+https://github.com/Pycord-Development/pycord.git@master" ;;
+              disnake) uv pip install -q "git+https://github.com/DisnakeDev/disnake.git@master" ;;
+              nextcord) uv pip install -q "git+https://github.com/nextcord/nextcord.git@master" ;;
             esac
             # shellcheck disable=SC2086
-            ty check $COMMON $(find sonolink -name "$mod")
-            pip uninstall -yq "$adapter"
+            uv run --no-sync ty check $COMMON $(find sonolink -name "$mod")
+            uv pip uninstall -q "$adapter"
             echo "::endgroup::"
           done

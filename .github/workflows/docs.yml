@@ -33,15 +33,13 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+      - name: Set up uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.15"
-          cache: "pip"
-          check-latest: true
 
       - name: Install dependencies
-        run: pip install .[speed] --group docs
+        run: uv sync --locked --no-default-groups --extra speed --group docs
 
       - name: Compile Docs
-        run: cd docs && make html
+        run: uv run --no-sync make -C docs html

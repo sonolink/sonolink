@@ -21,6 +21,55 @@ before opening an issue or pull request. All contributions are held to both.
   `Checklist` must be checked before your PR can be merged. CI will flag
   the PR and block it otherwise.
 
+## Development setup
+
+SonoLink uses [uv](https://docs.astral.sh/uv/) to manage its environment and
+dependencies. [Install uv](https://docs.astral.sh/uv/getting-started/installation/),
+then run this from the repository root:
+
+```sh
+uv sync --extra speed
+```
+
+This creates a `.venv` with SonoLink in editable mode, plus the lint, typecheck
+and test tools. Add the Discord library you want to work with, for example:
+
+```sh
+uv pip install py-cord  # or discord.py, disnake, nextcord
+```
+
+`uv sync` and a plain `uv run` remove packages that aren't in the lockfile,
+including that Discord library. Use `uv run --no-sync` to keep it installed.
+
+Run the checks before opening a pull request:
+
+```sh
+uv run --no-sync ruff format .
+uv run --no-sync ruff check .
+uv run --no-sync pytest
+```
+
+Then typecheck. Only the adapter files for the library you have installed can be
+checked, so exclude the other three. CI checks all four.
+
+```sh
+# py-cord
+uv run --no-sync ty check sonolink --exclude '**/_dpy.py' --exclude '**/_disnake.py' --exclude '**/_nextcord.py'
+
+# discord.py
+uv run --no-sync ty check sonolink --exclude '**/_pycord.py' --exclude '**/_disnake.py' --exclude '**/_nextcord.py'
+```
+
+To build the docs:
+
+```sh
+uv sync --inexact --group docs
+uv run --no-sync make -C docs html
+```
+
+If you change dependencies in `pyproject.toml`, run `uv lock` and commit the
+updated `uv.lock`. CI fails when the two are out of sync.
+
 ## Commit and branch conventions
 
 - Use descriptive branch names, e.g. `fix/reconnect-timeout` or
