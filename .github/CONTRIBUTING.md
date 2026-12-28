@@ -35,7 +35,7 @@ This creates a `.venv` with SonoLink in editable mode, plus the lint, typecheck
 and test tools. Add the Discord library you want to work with, for example:
 
 ```sh
-uv pip install py-cord # or discord.py, disnake, nextcord
+uv pip install py-cord  # or discord.py, disnake, nextcord
 ```
 
 `uv sync` and a plain `uv run` remove packages that aren't in the lockfile,
