@@ -35,7 +35,7 @@ This creates a `.venv` with SonoLink in editable mode, plus the lint, typecheck
 and test tools. Add the Discord library you want to work with, for example:
 
 ```sh
-uv pip install discord.py
+uv pip install py-cord # or discord.py, disnake, nextcord
 ```
 
 `uv sync` and a plain `uv run` remove packages that aren't in the lockfile,
@@ -46,18 +46,24 @@ Run the checks before opening a pull request:
 ```sh
 uv run --no-sync ruff format .
 uv run --no-sync ruff check .
-uv run --no-sync ty check sonolink --exclude '**/_pycord.py' --exclude '**/_disnake.py' --exclude '**/_nextcord.py'
 uv run --no-sync pytest
 ```
 
-The `ty` command above is for discord.py. Only the adapter files for the library
-you have installed can be typechecked, so exclude the other three. CI checks all
-four.
+Then typecheck. Only the adapter files for the library you have installed can be
+checked, so exclude the other three. CI checks all four.
+
+```sh
+# py-cord
+uv run --no-sync ty check sonolink --exclude '**/_dpy.py' --exclude '**/_disnake.py' --exclude '**/_nextcord.py'
+
+# discord.py
+uv run --no-sync ty check sonolink --exclude '**/_pycord.py' --exclude '**/_disnake.py' --exclude '**/_nextcord.py'
+```
 
 To build the docs:
 
 ```sh
-uv sync --group docs
+uv sync --inexact --group docs
 uv run --no-sync make -C docs html
 ```
 

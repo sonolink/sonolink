@@ -45,7 +45,7 @@ goto end
 if errorlevel 9009 (
 	echo.
 	echo.The 'sphinx-autobuild' command was not found. Install docs group first:
-	echo.  uv sync --group docs
+	echo.  uv sync --inexact --group docs
 	echo.
 	exit /b 1
 )

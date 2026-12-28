@@ -2,7 +2,6 @@ const fs = require("fs");
 const { readFile, writeFile } = require("./utils.js");
 const { execSync } = require("child_process");
 
-const VERSION_FILE = "pyproject.toml";
 const CHANGELOG_FILE = "CHANGELOG.rst";
 
 // The changelog header
@@ -56,9 +55,6 @@ const UNRELEASED_SECTION = [
   ]),
 ].join("\n").trimEnd();
 
-// The project version in pyproject.toml, e.g. "1.4.0" or "1.4.0a0"
-const VERSION_RE = /^version = "((\d+)\.(\d+)\.(\d+)[^"]*)"$/m;
-
 // "1.4.0" without any release suffix
 const versionNumber = (version) =>
   `${version.major}.${version.minor}.${version.patch}`;
@@ -67,12 +63,12 @@ let info = console.log;
 let warn = console.warn;
 
 function readVersion() {
-  const { content } = readFile(VERSION_FILE);
-  const match = content.match(VERSION_RE);
+  const raw = execSync("uv version --short", { encoding: "utf8" }).trim();
+  const match = raw.match(/^(\d+)\.(\d+)\.(\d+)/);
   if (!match) {
-    throw new Error(`Could not find the project version in ${VERSION_FILE}`);
+    throw new Error(`Unexpected project version: ${raw}`);
   }
-  const [, raw, major, minor, patch] = match;
+  const [, major, minor, patch] = match;
   return {
     raw,
     major: Number(major),
