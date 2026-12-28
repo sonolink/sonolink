@@ -17,7 +17,7 @@ limitations under the License.
 
 from __future__ import annotations
 
-from typing import Any, ClassVar, Protocol
+from typing import Any, ClassVar, Protocol, override
 
 import nextcord
 
@@ -40,9 +40,11 @@ class NextcordClient(DiscordClient[nextcord.Client]):
     __slots__ = ()
     cls: ClassVar[type[nextcord.Client]] = nextcord.Client
 
+    @override
     def dispatch(self, event_name: str, *args: Any, **kwargs: Any) -> None:
         self._client.dispatch(event_name, *args, **kwargs)
 
     @property
+    @override
     def user(self) -> nextcord.ClientUser | None:
         return self._client.user

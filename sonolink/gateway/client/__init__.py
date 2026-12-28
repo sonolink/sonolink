@@ -13,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
-from typing import TYPE_CHECKING, Any, Generic, Literal, overload
+from typing import TYPE_CHECKING, Any, Generic, Literal, overload, override
 
 from typing_extensions import TypeVar
 
@@ -43,7 +43,8 @@ __all__ = ("Client",)
 
 _log = logging.getLogger(__name__)
 
-
+# typing_extensions.TypeVar is used for backwards-compatible
+# public typing and checker support on default node_cls.
 N = TypeVar("N", bound=Node, default=Node)
 
 
@@ -78,7 +79,7 @@ class Client(Generic[N]):
     _framework: FrameworkLiteral
     _nodes: dict[str, N]
     _session: SessionType | None
-    _node_tasks: dict[str, asyncio.Task[Any]]
+    _node_tasks: dict[str, asyncio.Task[None]]
 
     @overload
     def __init__(
@@ -129,7 +130,7 @@ class Client(Generic[N]):
         self,
         client: Any,
         *,
-        node_cls: type[N] = Node,
+        node_cls: type[Any] = Node,
         framework: FrameworkLiteral | None = None,
     ) -> None:
         framework = framework or PlayerFactory().detect_framework()
@@ -150,6 +151,7 @@ class Client(Generic[N]):
 
         _registry.clients[self._client._client] = self
 
+    @override
     def __repr__(self) -> str:
         return f"<sonolink.Client nodes={len(self._nodes)}>"
 

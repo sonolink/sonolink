@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 import datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 
 from sonolink.utils import cached_property
 
@@ -45,6 +45,7 @@ class Version(BaseModel[VersionPayload]):
 
     __slots__ = ()
 
+    @override
     def __str__(self) -> str:
         return self._data.semver
 
@@ -93,6 +94,7 @@ class GitInfo(BaseModel[GitPayload]):
 
     __slots__ = ("_cs_commit_time",)
 
+    @override
     def __str__(self) -> str:
         return f"{self._data.branch}@{self._data.commit}"
 
@@ -110,7 +112,7 @@ class GitInfo(BaseModel[GitPayload]):
     def commit_time(self) -> datetime.datetime:
         """Return a :class:`datetime.datetime` object representing when this commit was made."""
         return datetime.datetime.fromtimestamp(
-            self._data.commit_time / 1000, tz=datetime.timezone.utc
+            self._data.commit_time / 1000, tz=datetime.UTC
         )
 
 
@@ -138,7 +140,7 @@ class ServerInfo(BaseModel[ServerInfoPayload]):
         on which the Lavalink jar was built.
         """
         return datetime.datetime.fromtimestamp(
-            self._data.build_time / 1000, tz=datetime.timezone.utc
+            self._data.build_time / 1000, tz=datetime.UTC
         )
 
     @cached_property("_cs_git")

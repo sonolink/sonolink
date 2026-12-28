@@ -41,7 +41,7 @@ class ClientFactory:
                     from .adapters._disnake import DisnakeClient as Client
                 case "nextcord":
                     from .adapters._nextcord import NextcordClient as Client
-                case _:  # pyright: ignore[reportUnnecessaryComparison]
+                case _:
                     raise ValueError(f"Unsupported framework: {framework}")
 
             adapter_cls = cast("type[DiscordClient[Any]]", Client)
@@ -49,7 +49,7 @@ class ClientFactory:
             if not isinstance(client, expected_type):
                 raise FrameworkClientMismatch(
                     expected_type=expected_type,
-                    received_type=cast(type[Any], type(client)),
+                    received_type=type(client),
                     framework=framework,
                 )
             return adapter_cls(client)

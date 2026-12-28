@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 from enum import IntFlag
-from typing import Any
+from typing import Any, override
 
 import msgspec.json
 
@@ -46,6 +46,7 @@ class Message:
         self.data = data
         self.flags = flags
 
+    @override
     def __repr__(self) -> str:
         return f"Message(flags={self.flags!r}, data_type={type(self.data).__name__})"
 

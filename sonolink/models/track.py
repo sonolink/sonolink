@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import types
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast, override
 
 from ..rest.schemas.track import Track
 from .base import BaseModel
@@ -43,18 +43,21 @@ class Album:
     def __init__(self, data: dict[str, Any]) -> None:
         self._data = data
 
+    @override
     def __repr__(self) -> str:
         return f"<sonolink.Album name={self.name!r}>"
 
     @property
     def name(self) -> str | None:
         """The name of the album."""
-        return self._data.get("albumName")
+        name = self._data.get("albumName")
+        return name if isinstance(name, str) else None
 
     @property
     def url(self) -> str | None:
         """The URL to the album."""
-        return self._data.get("albumUrl")
+        url = self._data.get("albumUrl")
+        return url if isinstance(url, str) else None
 
 
 class Artist:
@@ -65,18 +68,21 @@ class Artist:
     def __init__(self, data: dict[str, Any]) -> None:
         self._data = data
 
+    @override
     def __repr__(self) -> str:
         return f"<sonolink.Artist name={self.name!r}>"
 
     @property
     def name(self) -> str | None:
         """The name of the artist."""
-        return self._data.get("artistName")
+        name = self._data.get("artistName")
+        return name if isinstance(name, str) else None
 
     @property
     def url(self) -> str | None:
         """The URL to the artist profile."""
-        return self._data.get("artistUrl")
+        url = self._data.get("artistUrl")
+        return url if isinstance(url, str) else None
 
 
 class Playable(BaseModel[Track]):
@@ -103,6 +109,7 @@ class Playable(BaseModel[Track]):
             **(data.user_data or {})
         )
 
+    @override
     def __str__(self) -> str:
         return self.title
 
@@ -110,12 +117,14 @@ class Playable(BaseModel[Track]):
         """Return the length of the track in milliseconds."""
         return self.length
 
+    @override
     def __eq__(self, other: object) -> bool:
         """Check if two tracks are the same based on their encoded string."""
         if isinstance(other, Playable):
             return self.encoded == other.encoded
         return False
 
+    @override
     def __hash__(self) -> int:
         """Hashes the track based on its encoded string."""
         return hash(self.encoded)
@@ -211,6 +220,6 @@ class Playable(BaseModel[Track]):
     @extras.setter
     def extras(self, value: Mapping[Any, Any] | types.SimpleNamespace) -> None:
         if isinstance(value, Mapping):
-            self._extras = types.SimpleNamespace(**value)
+            self._extras = types.SimpleNamespace(**cast(dict[str, Any], value))
         else:
             self._extras = value

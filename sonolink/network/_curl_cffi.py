@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 from collections.abc import Mapping
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, override
 
 from curl_cffi import CurlError
 from curl_cffi.requests import (
@@ -45,10 +45,12 @@ class CurlHTTPManager(BaseHTTPManager[AsyncSession[Response]]):
     def __init__(self, *, session: AsyncSession[Response] | None = None) -> None:
         self._session: AsyncSession[Response] | None = session
 
+    @override
     async def setup(self) -> None:
         if self._session is None:
             self._session = AsyncSession()
 
+    @override
     async def request(
         self,
         method: str,
@@ -68,7 +70,7 @@ class CurlHTTPManager(BaseHTTPManager[AsyncSession[Response]]):
             method=cast("HttpMethod", method.upper()),
             url=url,
             headers=cast("HeaderTypes", headers),
-            params=dict(params) if params else None,
+            params=dict(params) if params is not None and bool(params) else None,
             json=json,
             data=data,
         )
@@ -81,6 +83,7 @@ class CurlHTTPManager(BaseHTTPManager[AsyncSession[Response]]):
 
         return response.content
 
+    @override
     async def close(self) -> None:
         if not self._session:
             return None
@@ -89,6 +92,7 @@ class CurlHTTPManager(BaseHTTPManager[AsyncSession[Response]]):
         self._session = None
 
     @property
+    @override
     def is_closed(self) -> bool:
         return self._session is None
 
@@ -105,6 +109,7 @@ class CurlWebsocketManager(
         self._session = session
         self._ws: AsyncWebSocket | None = None
 
+    @override
     async def connect(
         self,
         url: str,
@@ -119,6 +124,7 @@ class CurlWebsocketManager(
         except (CurlError, WebSocketError) as exc:
             raise InnerWSError(exc) from exc
 
+    @override
     async def receive(self) -> Message:
         if self._ws is None:
             raise RuntimeError("Websocket is not connected.")
@@ -127,9 +133,9 @@ class CurlWebsocketManager(
 
         try:
             payload, flags = await ws.recv()
-        except (CurlError, WebSocketClosed):
+        except (CurlError, WebSocketClosed) as exc:
             self._ws = None
-            raise ConnectionResetError("Websocket connection was closed.")
+            raise ConnectionResetError("Websocket connection was closed.") from exc
 
         if not payload:
             self._ws = None
@@ -139,6 +145,7 @@ class CurlWebsocketManager(
 
         return Message(payload, MessageType(flags))
 
+    @override
     async def close(self) -> None:
         if self._ws is None:
             return None
@@ -147,5 +154,6 @@ class CurlWebsocketManager(
         self._ws = None
 
     @property
+    @override
     def is_connected(self) -> bool:
         return self._ws is not None

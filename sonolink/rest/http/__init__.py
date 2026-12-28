@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Mapping
-from typing import Any
+from typing import Any, Self
 
 from sonolink.network import HTTPFactory
 from sonolink.network.base import BaseHTTPManager, BaseWebsocketManager
@@ -46,7 +46,7 @@ class RESTClient(
         self._base_url = base_url.removesuffix("/")
         self._default_headers = headers or {}
 
-    async def __aenter__(self) -> RESTClient:
+    async def __aenter__(self) -> Self:
         await self.setup()
         return self
 

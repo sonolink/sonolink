@@ -62,11 +62,12 @@ class AutoPlayHandler(HandlerBase):
             return await self._fill_auto_queue()
 
     async def _fill_auto_queue(self) -> Playable | None:
+        history = self._player.queue.history
         reference = self._player.current or (
-            self._player.queue.history[-1] if self._player.queue.history else None
+            history[-1] if history is not None and bool(history) else None
         )
 
-        if not reference or not reference.identifier:
+        if reference is None or not bool(reference) or not reference.identifier:
             raise AutoPlaySeedMissing(
                 "Could not find a valid track identifier to generate recommendations from."
             )

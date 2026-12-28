@@ -13,7 +13,7 @@ from __future__ import annotations
 import abc
 import logging
 import os
-from typing import TYPE_CHECKING, Any, Self, cast, overload
+from typing import TYPE_CHECKING, Any, Self, cast, overload, override
 
 from ..enums import QueueMode
 from ._base import BasePlayer, PlayerConnectionState
@@ -71,11 +71,13 @@ class _PlayerMeta(abc.ABCMeta):
 
         return super().__new__(cls, name, rewritten, attrs, **kwargs)
 
+    @override
     def __instancecheck__(cls, instance: Any) -> bool:
         if cls is Player:
             return type.__instancecheck__(BasePlayer, instance)
         return super().__instancecheck__(instance)
 
+    @override
     def __subclasscheck__(cls, subclass: type) -> bool:
         if cls is Player:
             return type.__subclasscheck__(BasePlayer, subclass)
@@ -174,11 +176,15 @@ class Player(BasePlayer, metaclass=_PlayerMeta):
         def __new__(cls, *args: Any, **kwargs: Any) -> Any:
             return _PlayerMeta._adapter()(*args, **kwargs)
 
+    @override
     def __call__(self, client: Any, channel: Any) -> Any:
         raise NotImplementedError("Player is a proxy; this is never called directly.")
 
+    @override
     async def on_voice_server_update(self, data: Any) -> None: ...
 
+    @override
     async def on_voice_state_update(self, data: Any) -> None: ...
 
+    @override
     def cleanup(self) -> None: ...

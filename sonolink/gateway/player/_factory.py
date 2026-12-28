@@ -21,7 +21,7 @@ import importlib.metadata
 import logging
 import os
 import sys
-from typing import ClassVar, Literal, cast
+from typing import ClassVar, Literal, Self, cast
 
 from packaging.version import Version
 
@@ -43,7 +43,7 @@ class PlayerFactory:
     _available: ClassVar[dict[str, bool]] = {}
     _player_classes: ClassVar[dict[str, type[BasePlayer]]] = {}
 
-    def __new__(cls) -> PlayerFactory:
+    def __new__(cls) -> Self:
         instance = super().__new__(cls)
 
         if cls._available:
@@ -96,7 +96,7 @@ class PlayerFactory:
         return player_class
 
     def detect_framework(self) -> FrameworkLiteral:
-        if env := os.environ.get("SONOLINK_FRAMEWORK"):
+        if bool(env := os.environ.get("SONOLINK_FRAMEWORK")):
             return cast(FrameworkLiteral, env)
 
         available = [name for name, ok in self._available.items() if ok]

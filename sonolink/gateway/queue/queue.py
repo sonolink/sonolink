@@ -20,8 +20,9 @@ from __future__ import annotations
 import asyncio
 import random
 from collections import deque
+from collections.abc import Callable, Iterable, Iterator
 from itertools import chain, islice
-from typing import TYPE_CHECKING, Any, Callable, Iterable, Iterator
+from typing import TYPE_CHECKING, Any, overload, override
 
 from typing_extensions import deprecated
 
@@ -373,7 +374,7 @@ class Queue(MutableQueueBase):
             The retrieved track.
         """
         while True:
-            waiter: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+            waiter = asyncio.get_running_loop().create_future()
             self._waiters.append(waiter)
 
             try:
@@ -482,6 +483,7 @@ class Queue(MutableQueueBase):
         self._current_track = track
         return track
 
+    @override
     def put(
         self,
         tracks: Iterable[Playable] | Playable | Playlist,
@@ -567,9 +569,29 @@ class Queue(MutableQueueBase):
 
         return count
 
+    @overload
     async def remove_wait(
         self,
         tracks: Iterable[Playable] | Playable | Playlist,
+        /,
+        *,
+        remove_all: bool = ...,
+        key: None = ...,
+    ) -> int: ...
+
+    @overload
+    async def remove_wait(
+        self,
+        tracks: object,
+        /,
+        *,
+        remove_all: bool = ...,
+        key: Callable[[Playable], Any],
+    ) -> int: ...
+
+    async def remove_wait(
+        self,
+        tracks: Any,
         /,
         *,
         remove_all: bool = True,
@@ -664,12 +686,12 @@ class Queue(MutableQueueBase):
         :class:`int`
             The number of tracks removed.
         """
-        seen: set[Any] = set()
+        seen: dict[Any, object] = {}
         before = len(self._items)
         self._items = deque[Playable](
             track
             for track in self._items
-            if (k := key(track)) not in seen and not seen.add(k)
+            if seen.setdefault(key(track), (marker := object())) is marker
         )
         return before - len(self._items)
 

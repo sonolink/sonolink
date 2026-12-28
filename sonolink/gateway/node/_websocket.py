@@ -19,7 +19,8 @@ from __future__ import annotations
 
 import asyncio
 import logging
-from typing import TYPE_CHECKING, Any, Callable, Coroutine, cast
+from collections.abc import Callable, Coroutine
+from typing import TYPE_CHECKING, Any, cast
 
 import msgspec
 
@@ -55,8 +56,9 @@ class WebsocketClient(NodeComponent):
         assert self.node._client is not None
 
         headers = self.node._client._build_ws_headers()
-        if self.node._resume_session:
-            headers["Session-Id"] = self.node._resume_session
+        resume_session = self.node._resume_session
+        if resume_session is not None and bool(resume_session):
+            headers["Session-Id"] = resume_session
 
         return headers
 

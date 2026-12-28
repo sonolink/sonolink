@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import abc
 import types
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any, override
 
 import msgspec
 
@@ -30,8 +30,6 @@ if TYPE_CHECKING:
     from .enums import DisconnectTriggerType, TrackEndReason
     from .node import Node
     from .schemas import events, receive
-
-T = TypeVar("T", bound=msgspec.Struct | types.SimpleNamespace, covariant=True)
 
 __all__ = (
     "EventModel",
@@ -47,7 +45,7 @@ __all__ = (
 )
 
 
-class EventModel(abc.ABC, Generic[T]):
+class EventModel[T: msgspec.Struct | types.SimpleNamespace](abc.ABC):
     """Base class where all events models derive from.
 
     This is an :class:`abc.ABC` subclass.
@@ -73,6 +71,7 @@ class EventModel(abc.ABC, Generic[T]):
                 f"{self.__class__.__name__} does not have an attribute named {name}"
             ) from exc
 
+    @override
     def __repr__(self) -> str:
         attrs = ", ".join(f"{a}={getattr(self, a)}" for a in self.__repr_attrs__)
         return f"<{self.__class__.__name__} {attrs}>"

@@ -29,7 +29,7 @@ from sonolink.models.track import Playable
 
 
 async def _wait_for_waiters(queue: Queue, count: int) -> None:
-    while len(queue._waiters) < count:
+    while len(queue._waiters) < count:  # noqa: ASYNC110
         await asyncio.sleep(0)
 
 

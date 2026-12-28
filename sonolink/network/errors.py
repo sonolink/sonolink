@@ -17,7 +17,7 @@ limitations under the License.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from sonolink.errors import SonoLinkException
 
@@ -56,9 +56,9 @@ class WebSocketError(NetworkError):
     @property
     def status(self) -> int:
         """The status code of the websocket."""
-        return getattr(self._original, "status", self.code)
+        return cast(int, getattr(self._original, "status", self.code))
 
     @property
     def message(self) -> str | None:
         """The message of the websocket error."""
-        return getattr(self._original, "message", None)
+        return cast(str | None, getattr(self._original, "message", None))

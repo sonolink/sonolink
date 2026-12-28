@@ -106,10 +106,10 @@ jobs:
           cache: "pip"
           cache-dependency-path: pyproject.toml
 
-      - name: Install project and basedpyright
+      - name: Install project and ty
         run: pip install -U -e ".[speed]" --group typecheck
 
-      - name: Run basedpyright per adapter
+      - name: Run ty per adapter
         env:
           TMPDIR: ${{ runner.temp }}
         run: |
@@ -120,11 +120,13 @@ jobs:
             adapter="$1"; mod="$2"
             echo "::group::Typecheck / $adapter"
             case "$adapter" in
-              py-cord) pip install -q --ignore-requires-python "py-cord>=2.8,<3" ;;
-              *) pip install -q "$adapter" ;;
+              discord.py) pip install -q "git+https://github.com/Rapptz/discord.py.git@master" ;;
+              py-cord) pip install -q "git+https://github.com/Pycord-Development/pycord.git@master" ;;
+              disnake) pip install -q "git+https://github.com/DisnakeDev/disnake.git@master" ;;
+              nextcord) pip install -q "git+https://github.com/nextcord/nextcord.git@master" ;;
             esac
             # shellcheck disable=SC2086
-            basedpyright $COMMON $(find sonolink -name "$mod")
+            ty check $COMMON $(find sonolink -name "$mod")
             pip uninstall -yq "$adapter"
             echo "::endgroup::"
           done

@@ -183,7 +183,7 @@ async def play(
 
 @play.on_autocomplete("query")
 async def play_autocomplete(inter: nextcord.Interaction[Bot], query: str) -> None:
-    await inter.response.send_autocomplete(await query_autocomplete(inter, query))  # pyright: ignore[reportUnknownMemberType]
+    await inter.response.send_autocomplete(await query_autocomplete(inter, query))
 
 
 @bot.slash_command(name="pause", description="Pauses the current track.")

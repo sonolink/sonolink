@@ -80,7 +80,7 @@ class LifecycleHandler(HandlerBase):
             )
             raise ConnectionError(
                 f"Connecting to {channel} exceeded the {timeout:.2f} seconds timeout"
-            )
+            ) from exc
 
     async def disconnect(
         self,
@@ -129,12 +129,15 @@ class LifecycleHandler(HandlerBase):
             self._player._queue.reset()
             self._player._connection._connected_flag.clear()
 
-            if node is not None and node.client is not None:
+            event_node = cast("Node | None", node)
+            if event_node is not None and event_node.client is not None:
                 event_payload = PlayerDisconnectEvent(
                     trigger=trigger,
                     extra_data=extra_event_data,
                 )
-                node.client._dispatch("player_disconnect", self._player, event_payload)
+                event_node.client._dispatch(
+                    "player_disconnect", self._player, event_payload
+                )
 
     async def move_to(self, node: Node, /) -> None:
         if self._player._node is node:
@@ -153,7 +156,7 @@ class LifecycleHandler(HandlerBase):
 
         track_payload = (
             UpdatePlayerTrackRequest(encoded=self._player.current.encoded)
-            if self._player.current
+            if self._player.current is not None
             else msgspec.UNSET
         )
         data = UpdatePlayerRequest(

@@ -18,18 +18,15 @@ limitations under the License.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any, Generic, Self, TypeVar, overload
-
-T = TypeVar("T")
-T_co = TypeVar("T_co", covariant=True)
+from typing import Any, Self, overload
 
 __all__ = ("cached_property",)
 
 
-class _cached_property(Generic[T, T_co]):
+class _cached_property[T, T_co]:
     _name: str
     _function: Callable[[T], T_co]
-    _setter: Callable[[T, T_co], None] | None
+    _setter: Callable[[T, Any], None] | None
     _deleter: Callable[[T], None] | None
 
     def __init__(self, name: str, function: Callable[[T], T_co]) -> None:
@@ -37,7 +34,7 @@ class _cached_property(Generic[T, T_co]):
         self._function = function
         self._setter = None
         self._deleter = None
-        self.__doc__ = getattr(function, "__doc__")
+        self.__doc__ = function.__doc__
 
     @overload
     def __get__(self, instance: None, owner: type[T]) -> _cached_property[T, T_co]: ...
@@ -72,7 +69,7 @@ class _cached_property(Generic[T, T_co]):
         self._deleter(instance)
         self._reset_cache(instance)
 
-    def setter(self, func: Callable[[T, T_co], None]) -> Self:
+    def setter(self, func: Callable[[T, Any], None]) -> Self:
         self._setter = func
         return self
 
@@ -81,7 +78,7 @@ class _cached_property(Generic[T, T_co]):
         return self
 
 
-def cached_property(
+def cached_property[T, T_co](
     attribute: str,
 ) -> Callable[[Callable[[T], T_co]], _cached_property[T, T_co]]:
     """Create a cached property that stores the result under ``class.attribute``."""

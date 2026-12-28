@@ -62,7 +62,7 @@ class TestNodeConnectionState:
 
     def test_session_id_raises_when_disconnected(self, node: Node) -> None:
         with pytest.raises(RuntimeError, match="no session ID"):
-            node.session_id
+            _ = node.session_id
 
     def test_session_id_returns_resume_session(self, node: Node) -> None:
         node._resume_session = "session-abc"

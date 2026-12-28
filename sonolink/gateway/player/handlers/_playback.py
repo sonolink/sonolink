@@ -19,7 +19,8 @@ from __future__ import annotations
 
 import time
 import types
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import msgspec
 
@@ -82,7 +83,7 @@ class PlaybackHandler(HandlerBase):
             self._player._original_track = None
             raise exc from None
 
-        if no_replace and (
+        if bool(no_replace) and (
             response.track is None or response.track.encoded != track.encoded
         ):
             self._player._original_track = None

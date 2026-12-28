@@ -103,7 +103,7 @@ async def query_autocomplete(
 @bot.slash_command(name="play", description="Plays a track or playlist.")
 async def play(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    query: str = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    query: str = commands.Param(
         description="The song name or URL to search for.",
         autocomplete=query_autocomplete,
     ),
@@ -258,7 +258,7 @@ async def previous(inter: disnake.ApplicationCommandInteraction[Bot]) -> None:
 @bot.slash_command(name="seek", description="Seeks to a position (seconds).")
 async def seek(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    seconds: int = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    seconds: int = commands.Param(
         description="The position in seconds to jump to.",
     ),
 ) -> None:
@@ -365,7 +365,7 @@ async def queue_shuffle(inter: disnake.ApplicationCommandInteraction[Bot]) -> No
 )
 async def queue_shuffle_mode(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    mode: str = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    mode: str = commands.Param(
         description="Choose from: on, off",
         default="on",
         choices=["on", "off"],
@@ -405,12 +405,12 @@ async def queue_reverse(inter: disnake.ApplicationCommandInteraction[Bot]) -> No
 @queue_group.sub_command(name="sort", description="Sorts the queue.")
 async def queue_sort(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    by: str = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    by: str = commands.Param(
         description="What to sort the queue by.",
         default="title",
         choices=["title", "author", "length"],
     ),
-    descending: bool = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    descending: bool = commands.Param(
         description="Whether to sort in descending order.",
         default=False,
     ),
@@ -463,7 +463,7 @@ async def queue_dedupe(inter: disnake.ApplicationCommandInteraction[Bot]) -> Non
 @queue_group.sub_command(name="loop", description="Set the loop mode.")
 async def queue_loop(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    mode: str = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    mode: str = commands.Param(
         description="Choose from: track, all, off",
         default="track",
         choices=["track", "all", "off"],
@@ -498,7 +498,7 @@ async def queue_loop(
 @bot.slash_command(name="volume", description="Set the player volume (0–1000).")
 async def volume(
     inter: disnake.ApplicationCommandInteraction[Bot],
-    value: int = commands.Param(  # pyright: ignore[reportUnknownMemberType]
+    value: int = commands.Param(
         description="Volume level between 0 and 1000.",
         ge=0,
         le=1000,

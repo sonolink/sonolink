@@ -17,7 +17,7 @@ limitations under the License.
 
 from __future__ import annotations
 
-from typing import Literal, NamedTuple
+from typing import Literal, NamedTuple, override
 
 __all__ = ("__version__", "version_info")
 
@@ -28,6 +28,7 @@ class VersionInfo(NamedTuple):
     patch: int
     release_level: Literal["alpha", "beta", "candidate", "final"]
 
+    @override
     def __str__(self) -> str:
         return self.as_str()
 

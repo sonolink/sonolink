@@ -31,7 +31,7 @@ class TestNodeStats:
 
     def test_stats_property_has_no_setter(self, node: Node) -> None:
         with pytest.raises(AttributeError):
-            setattr(node, "stats", make_stats())
+            node.stats = make_stats()  # ty: ignore[invalid-assignment]
 
     def test_penalty_is_computed(self, node: Node) -> None:
         node._stats = make_stats(playing_players=10, system_load=0.0)

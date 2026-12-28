@@ -418,7 +418,7 @@ def _get_player(inter: nextcord.Interaction[Bot]) -> sonolink.Player | None:
 
 
 async def filter_autocomplete(inter: nextcord.Interaction[Bot], string: str) -> None:
-    await inter.response.send_autocomplete(  # pyright: ignore[reportUnknownMemberType]
+    await inter.response.send_autocomplete(
         [f.value for f in Filter if string.lower() in f.value.lower()][:25]
     )
 

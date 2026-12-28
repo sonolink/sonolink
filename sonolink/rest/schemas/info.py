@@ -17,6 +17,8 @@ limitations under the License.
 
 from __future__ import annotations
 
+import math
+
 import msgspec
 
 __all__ = (
@@ -135,18 +137,18 @@ class StatsResponse(msgspec.Struct, kw_only=True):
     def penalty(self) -> float:
         """Calculate node penalty; Lower - better."""
         player_penalty: int = self.playing_players
-        cpu_penalty: float = 1.05 ** (100 * self.cpu.system_load) * 10 - 10
+        cpu_penalty: float = math.pow(1.05, 100 * self.cpu.system_load) * 10 - 10
 
         null_frame_penalty: float = 0.0
         deficit_frame_penalty: float = 0.0
 
         if self.frame_stats:
             null_frame_penalty = (
-                (1.03 ** (500 * (self.frame_stats.nulled / 3000))) * 300 - 300
+                math.pow(1.03, 500 * (self.frame_stats.nulled / 3000)) * 300 - 300
             ) * 2
             deficit_frame_penalty = (
-                1.03 ** (500 * (self.frame_stats.deficit / 3000))
-            ) * 600 - 600
+                math.pow(1.03, 500 * (self.frame_stats.deficit / 3000)) * 600 - 600
+            )
 
         return player_penalty + cpu_penalty + null_frame_penalty + deficit_frame_penalty
 

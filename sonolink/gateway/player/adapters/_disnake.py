@@ -18,7 +18,7 @@ limitations under the License.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, Self, cast, overload
+from typing import TYPE_CHECKING, Any, Self, cast, overload, override
 
 import disnake
 
@@ -103,6 +103,7 @@ class DisnakePlayer(BasePlayer, disnake.VoiceProtocol):
     if TYPE_CHECKING:
 
         @property
+        @override
         def guild(self) -> disnake.Guild: ...
 
     @overload
@@ -155,6 +156,7 @@ class DisnakePlayer(BasePlayer, disnake.VoiceProtocol):
             if isinstance(channel, disnake.abc.GuildChannel):
                 self._guild = channel.guild
 
+    @override
     def __call__(
         self,
         client: disnake.Client,
@@ -186,6 +188,7 @@ class DisnakePlayer(BasePlayer, disnake.VoiceProtocol):
         self._ensure_node()
         return self
 
+    @override
     async def on_voice_server_update(self, data: VoiceServerUpdateEvent) -> None:
         """Handle a ``VOICE_SERVER_UPDATE`` payload from the Discord gateway.
 
@@ -199,6 +202,7 @@ class DisnakePlayer(BasePlayer, disnake.VoiceProtocol):
         """
         await self._events_handler.on_voice_server_update(cast(dict[str, Any], data))
 
+    @override
     async def on_voice_state_update(self, data: GuildVoiceState) -> None:
         """Handle a ``VOICE_STATE_UPDATE`` payload from the Discord gateway.
 
@@ -212,5 +216,6 @@ class DisnakePlayer(BasePlayer, disnake.VoiceProtocol):
         """
         await self._events_handler.on_voice_state_update(cast(dict[str, Any], data))
 
+    @override
     def cleanup(self) -> None:
         disnake.VoiceProtocol.cleanup(self)

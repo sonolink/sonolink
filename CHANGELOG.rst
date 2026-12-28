@@ -19,6 +19,9 @@ in specific versions.
 **Fixed**
 ~~~~~~~~~
 
+- Fixed :meth:`Queue.remove` and :meth:`Queue.remove_wait` mishandling string ``key`` values and calling ``key`` twice
+  per matched track when ``remove_all=False``. Their type hints now also accept non-track values when ``key`` is given.
+
 **Removed**
 ~~~~~~~~~~~
 
