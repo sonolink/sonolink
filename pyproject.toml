@@ -142,6 +142,7 @@ ignore = [
     "D404",
     "D415",
     "ANN401",
+    "ASYNC109",
     "PLC0415",
     "RUF001",
     "RUF002",
@@ -150,12 +151,6 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F403", "F405"]
-"sonolink/gateway/player/_base.py" = ["ASYNC109"]
-"sonolink/gateway/player/handlers/_lifecycle.py" = ["ASYNC109"]
-"sonolink/gateway/player/handlers/_inactivity.py" = ["ASYNC109"]
-"tests/node/test_connectivity.py" = ["B018"]
-"tests/player/test_initialization.py" = ["B018"]
-"tests/queue/test_async_behavior.py" = ["ASYNC110"]
 
 [tool.ruff.lint.isort]
 combine-as-imports = true
