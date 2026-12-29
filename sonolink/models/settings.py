@@ -135,7 +135,7 @@ class CacheSettings(BaseSettings):
     enabled: :class:`bool`
         Whether caching is enabled. Defaults to True.
     max_items: :class:`int` | :data:`None`
-        The maximum number of items to store in the LFU cache.
+        The maximum number of items to store in the SLRU cache.
         Defaults to 1000.
     """
 
