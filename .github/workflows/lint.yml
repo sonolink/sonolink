@@ -69,7 +69,7 @@ jobs:
       - name: Install adapter
         env:
           REPO: ${{ matrix.repo }}
-        run: uv pip install -q "git+https://github.com/$REPO.git@master"
+        run: uv pip install "git+https://github.com/$REPO.git@master"
 
       - name: Run ty
         env:
