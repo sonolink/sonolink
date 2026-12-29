@@ -2,68 +2,20 @@ name: Lint & Typecheck
 on:
   workflow_dispatch:
   pull_request:
-    types: [ opened, reopened, synchronize ]
+    types: [opened, reopened, synchronize]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
-  format:
-    name: Format with ruff
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    if: |
-      github.event_name == 'workflow_dispatch' ||
-      (github.event.pull_request.head.repo.full_name == github.repository &&
-      format('{0}', github.event.pull_request.user.id) != vars.RENOVATE_BOT_ID)
-    permissions:
-      contents: write
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          ref: ${{ github.head_ref }}
-
-      - name: Set up uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          python-version: "3.15"
-
-      - name: Install ruff
-        run: uv sync --locked --only-group lint
-
-      - name: Run ruff format
-        run: uv run --no-sync ruff format . --exclude docs/
-
-      - name: Run ruff lint fixes
-        run: uv run --no-sync ruff check --fix . --exclude docs/
-
-      - name: Commit and push changes
-        run: |
-          git config --global user.name "github-actions[bot]"
-          git config --global user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-
-          if ! git diff --cached --quiet; then
-            git commit -m "format(ruff) [ci skip]"
-            git show HEAD
-            git push
-          else
-            echo "No changes required"
-          fi
-
-  lint-check:
-    name: Lint check with ruff
+  lint:
+    name: Ruff
     permissions:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    if: |
-      github.event_name == 'pull_request' &&
-      github.event.pull_request.head.repo.full_name != github.repository &&
-      format('{0}', github.event.pull_request.user.id) != vars.RENOVATE_BOT_ID
+    if: format('{0}', github.event.pull_request.user.id) != vars.RENOVATE_BOT_ID
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -85,12 +37,21 @@ jobs:
         run: uv run --no-sync ruff check . --exclude docs/
 
   typecheck:
-    name: Typecheck
+    name: ty (${{ matrix.adapter }})
     permissions:
       contents: read
     runs-on: ubuntu-latest
     timeout-minutes: 15
     if: format('{0}', github.event.pull_request.user.id) != vars.RENOVATE_BOT_ID
+    strategy:
+      fail-fast: false
+      matrix:
+        # prettier-ignore
+        include:
+          - { adapter: discord.py, module: _dpy.py, repo: Rapptz/discord.py }
+          - { adapter: py-cord, module: _pycord.py, repo: Pycord-Development/pycord }
+          - { adapter: disnake, module: _disnake.py, repo: DisnakeDev/disnake }
+          - { adapter: nextcord, module: _nextcord.py, repo: nextcord/nextcord }
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -105,24 +66,16 @@ jobs:
       - name: Install project and ty
         run: uv sync --locked --no-default-groups --extra speed --group typecheck
 
-      - name: Run ty per adapter
+      - name: Install adapter
         env:
+          REPO: ${{ matrix.repo }}
+        run: uv pip install -q "git+https://github.com/$REPO.git@master"
+
+      - name: Run ty
+        env:
+          MODULE: ${{ matrix.module }}
           TMPDIR: ${{ runner.temp }}
         run: |
-          set -e
-          COMMON=$(find sonolink -name '*.py' ! -name '_pycord.py' ! -name '_dpy.py' ! -name '_disnake.py' ! -name '_nextcord.py')
-          for pair in "discord.py _dpy.py" "py-cord _pycord.py" "disnake _disnake.py" "nextcord _nextcord.py"; do
-            set -- $pair
-            adapter="$1"; mod="$2"
-            echo "::group::Typecheck / $adapter"
-            case "$adapter" in
-              discord.py) uv pip install -q "git+https://github.com/Rapptz/discord.py.git@master" ;;
-              py-cord) uv pip install -q "git+https://github.com/Pycord-Development/pycord.git@master" ;;
-              disnake) uv pip install -q "git+https://github.com/DisnakeDev/disnake.git@master" ;;
-              nextcord) uv pip install -q "git+https://github.com/nextcord/nextcord.git@master" ;;
-            esac
-            # shellcheck disable=SC2086
-            uv run --no-sync ty check $COMMON $(find sonolink -name "$mod")
-            uv pip uninstall -q "$adapter"
-            echo "::endgroup::"
-          done
+          common=$(find sonolink -name '*.py' ! -name '_pycord.py' ! -name '_dpy.py' ! -name '_disnake.py' ! -name '_nextcord.py')
+          adapter_files=$(find sonolink -name "$MODULE")
+          uv run --no-sync ty check $common $adapter_files
