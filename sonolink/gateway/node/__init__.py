@@ -16,7 +16,7 @@ import os
 from collections.abc import Mapping
 from typing import TYPE_CHECKING, Any, Literal, override
 
-from sonolink.gateway.cache import LFUCache
+from sonolink.gateway.cache import SLRUCache
 from sonolink.gateway.enums import NodeRegion, NodeStatus, QueueMode
 from sonolink.gateway.player._factory import PlayerFactory
 from sonolink.models.filters import Filters
@@ -139,7 +139,7 @@ class Node:
 
         self.regions = regions or []
 
-        self._cache: LFUCache[str, Any] = LFUCache(settings=cache_settings)
+        self._cache: SLRUCache[str, Any] = SLRUCache(settings=cache_settings)
         self._connection = ConnectionManager(self)
         self._events = EventRouter(self)
         self._ws_client = WebsocketClient(self)

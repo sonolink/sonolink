@@ -16,11 +16,13 @@ in specific versions.
 **Changed**
 ~~~~~~~~~~~
 
+- Changed the node search result cache from LFU to SLRU eviction, so old entries can age out. (:gh-issue:`152`)
+
 **Fixed**
 ~~~~~~~~~
 
 - Fixed :meth:`Queue.remove` and :meth:`Queue.remove_wait` mishandling string ``key`` values and calling ``key`` twice
-  per matched track when ``remove_all=False``. Their type hints now also accept non-track values when ``key`` is given.
+  per matched track when ``remove_all=False``. Their type hints now also accept non-track values when ``key`` is given. (:gh-issue:`149`)
 
 **Removed**
 ~~~~~~~~~~~
