@@ -134,7 +134,7 @@ class CacheSettings(BaseSettings):
     ----------
     enabled: :class:`bool`
         Whether caching is enabled. Defaults to True.
-    max_items: :class:`int` | :data:`None`
+    max_items: :class:`int`
         The maximum number of items to store in the SLRU cache.
         Defaults to 1000.
     """
