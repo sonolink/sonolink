@@ -69,6 +69,11 @@ class ConnectionManager(NodeComponent):
         ):
             self.node._keep_alive.cancel()
 
+        for task in self.node._ws_client._guild_tasks.values():
+            if task is not asyncio.current_task():
+                task.cancel()
+        self.node._ws_client._guild_tasks.clear()
+
         if self.node._ws and self.node._ws.is_connected:
             await self.node._ws.close()
 

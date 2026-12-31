@@ -42,13 +42,19 @@ if TYPE_CHECKING:
 class CurlHTTPManager(BaseHTTPManager[AsyncSession[Response]]):
     """Curl-CFFI implementation of the HTTP Manager."""
 
-    def __init__(self, *, session: AsyncSession[Response] | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        session: AsyncSession[Response] | None = None,
+        max_clients: int = 100,
+    ) -> None:
         self._session: AsyncSession[Response] | None = session
+        self._max_clients: int = max_clients
 
     @override
     async def setup(self) -> None:
         if self._session is None:
-            self._session = AsyncSession()
+            self._session = AsyncSession(max_clients=self._max_clients)
 
     @override
     async def request(

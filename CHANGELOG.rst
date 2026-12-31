@@ -16,11 +16,13 @@ in specific versions.
 **Changed**
 ~~~~~~~~~~~
 
+- Changed the default connection limit of ``CurlHTTPManager`` from 10 to 100. (:gh-issue:`154`)
 - Changed the node search result cache from LFU to SLRU eviction, so old entries can age out. (:gh-issue:`152`)
 
 **Fixed**
 ~~~~~~~~~
 
+- Fixed a slow player event in one guild blocking all other events and player updates on the same node. (:gh-issue:`154`)
 - Fixed :meth:`Queue.remove` and :meth:`Queue.remove_wait` mishandling string ``key`` values and calling ``key`` twice
   per matched track when ``remove_all=False``. Their type hints now also accept non-track values when ``key`` is given. (:gh-issue:`149`)
 

@@ -45,6 +45,7 @@ class WebsocketClient(NodeComponent):
 
     def __init__(self, node: Node) -> None:
         super().__init__(node)
+        self._guild_tasks: dict[str, asyncio.Task[None]] = {}
         self._event_handlers: dict[str, EventHandler] = {
             "ready": node._events.handle_ready,
             "playerUpdate": node._events.handle_player_update,
@@ -92,16 +93,27 @@ class WebsocketClient(NodeComponent):
             event_type = data.pop("op", None)
             _log.debug("Received event OP=%s ; D=%r", event_type, data)
 
-            try:
+            if event_type == "event":
+                self._schedule_event(data)
+            else:
                 await self._dispatch_event(event_type, data)
-            except Exception as exc:
-                _log.error(
-                    "Node %r: Unhandled exception while processing OP=%s: %s",
-                    self.node._id,
-                    event_type,
-                    exc,
-                    exc_info=True,
-                )
+
+    def _schedule_event(self, data: dict[str, Any]) -> None:
+        guild_id = str(data.get("guildId", 0))
+        previous = self._guild_tasks.get(guild_id)
+
+        async def run() -> None:
+            if previous is not None:
+                await previous
+            await self._dispatch_event("event", data)
+
+        def discard(task: asyncio.Task[None]) -> None:
+            if self._guild_tasks.get(guild_id) is task:
+                del self._guild_tasks[guild_id]
+
+        task = asyncio.create_task(run())
+        self._guild_tasks[guild_id] = task
+        task.add_done_callback(discard)
 
     async def _dispatch_event(self, event_type: str, data: dict[str, Any]) -> None:
         handler = self._event_handlers.get(event_type)
@@ -112,9 +124,18 @@ class WebsocketClient(NodeComponent):
             )
             return
 
-        result = handler(data)
-        if asyncio.iscoroutine(result):
-            await result
+        try:
+            result = handler(data)
+            if asyncio.iscoroutine(result):
+                await result
+        except Exception as exc:
+            _log.error(
+                "Node %r: Unhandled exception while processing OP=%s: %s",
+                self.node._id,
+                event_type,
+                exc,
+                exc_info=True,
+            )
 
     async def _handle_disconnect(self) -> None:
         if self.node._is_reconnecting:
