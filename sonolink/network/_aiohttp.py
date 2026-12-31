@@ -31,13 +31,20 @@ from .message import Message, MessageType
 class AioHTTPManager(BaseHTTPManager[aiohttp.ClientSession]):
     """Aiohttp implementation of the HTTP Manager."""
 
-    def __init__(self, *, session: aiohttp.ClientSession | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        session: aiohttp.ClientSession | None = None,
+        max_clients: int = 100,
+    ) -> None:
         self._session: aiohttp.ClientSession | None = session
+        self._max_clients: int = max_clients
 
     @override
     async def setup(self) -> None:
         if self._session is None or self._session.closed:
-            self._session = aiohttp.ClientSession()
+            connector = aiohttp.TCPConnector(limit=self._max_clients)
+            self._session = aiohttp.ClientSession(connector=connector)
 
     @override
     async def request(
